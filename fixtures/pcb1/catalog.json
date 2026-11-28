@@ -1,0 +1,440 @@
+{
+  "cases": [
+    {
+      "id": "a073",
+      "source": "pcb1/Data/Images/Anomaly/073.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/073.png",
+      "sha256": "f2c672946729be8bc2ab5aeb0e9c3a0f5e126b7dac16a5f54c0a37e736282bf0",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.67545,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.3831908831908832,
+          0.30654205607476637,
+          0.5584045584045584,
+          0.39626168224299063
+        ],
+        [
+          0.7856125356125356,
+          0.688785046728972,
+          0.7970085470085471,
+          0.7140186915887851
+        ],
+        [
+          0.17022792022792022,
+          0.6439252336448598,
+          0.1801994301994302,
+          0.6476635514018692
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a000",
+      "source": "pcb1/Data/Images/Anomaly/000.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/000.png",
+      "sha256": "e67db34e1045d7b8f01173a2f3e0138a6d89700e8a83d1426b6de0464e1e5e9d",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.67025,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.3660968660968661,
+          0.72803738317757,
+          0.41524216524216523,
+          0.8186915887850468
+        ],
+        [
+          0.4893162393162393,
+          0.3794392523364486,
+          0.5235042735042735,
+          0.4093457943925234
+        ],
+        [
+          0.5370370370370371,
+          0.9626168224299065,
+          0.5562678062678063,
+          1.0
+        ],
+        [
+          0.32763532763532766,
+          0.6364485981308411,
+          0.35683760683760685,
+          0.6607476635514019
+        ],
+        [
+          0.38746438746438744,
+          0.35046728971962615,
+          0.40527065527065526,
+          0.3663551401869159
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a070",
+      "source": "pcb1/Data/Images/Anomaly/070.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/070.png",
+      "sha256": "86d3a81d03c05070fe80868c84171e0b57a1408f2b24237943e4bf16dd17ec6a",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.74329,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.3974358974358974,
+          0.30093457943925234,
+          0.5349002849002849,
+          0.3981308411214953
+        ],
+        [
+          0.5833333333333334,
+          0.7177570093457943,
+          0.6054131054131054,
+          0.7439252336448599
+        ],
+        [
+          0.11538461538461539,
+          0.2588785046728972,
+          0.14458689458689458,
+          0.2775700934579439
+        ],
+        [
+          0.5398860398860399,
+          0.5728971962616822,
+          0.5534188034188035,
+          0.5934579439252337
+        ],
+        [
+          0.7720797720797721,
+          0.3205607476635514,
+          0.7898860398860399,
+          0.33738317757009345
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a017",
+      "source": "pcb1/Data/Images/Anomaly/017.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/017.png",
+      "sha256": "73bff7d7b713870c78ff24ec5ab0e3ffd8d78adb04f81f55fb5e00eee53cd79c",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.6516,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.48148148148148145,
+          0.3514018691588785,
+          0.5441595441595442,
+          0.4074766355140187
+        ],
+        [
+          0.4807692307692308,
+          0.6448598130841121,
+          0.5584045584045584,
+          0.6822429906542056
+        ],
+        [
+          0.3903133903133903,
+          0.34953271028037386,
+          0.4309116809116809,
+          0.37383177570093457
+        ],
+        [
+          0.4131054131054131,
+          0.6093457943925233,
+          0.4373219373219373,
+          0.6289719626168224
+        ],
+        [
+          0.34971509971509973,
+          0.6420560747663552,
+          0.36752136752136755,
+          0.6607476635514019
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a067",
+      "source": "pcb1/Data/Images/Anomaly/067.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/067.png",
+      "sha256": "23e11057e8284876426d79e857b28fdc2a9436f814f270d1dd95b2200c35be97",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.65046,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.6830484330484331,
+          0.4542056074766355,
+          0.7115384615384616,
+          0.5224299065420561
+        ],
+        [
+          0.16809116809116809,
+          0.6644859813084112,
+          0.2101139601139601,
+          0.7009345794392523
+        ],
+        [
+          0.3831908831908832,
+          0.6364485981308411,
+          0.43874643874643876,
+          0.6700934579439253
+        ],
+        [
+          0.27706552706552706,
+          0.5626168224299065,
+          0.3198005698005698,
+          0.6046728971962617
+        ],
+        [
+          0.5349002849002849,
+          0.3728971962616822,
+          0.5769230769230769,
+          0.405607476635514
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a093",
+      "source": "pcb1/Data/Images/Anomaly/093.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/093.png",
+      "sha256": "86bdffe3218c56bdb4d4b12bb0cdf45633bb329713eaa6773d67aafbb1ae75d3",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.69634,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.4017094017094017,
+          0.514018691588785,
+          0.5,
+          0.6018691588785047
+        ],
+        [
+          0.9508547008547008,
+          0.3598130841121495,
+          1.0,
+          0.4308411214953271
+        ],
+        [
+          0.5584045584045584,
+          0.23457943925233646,
+          0.6032763532763533,
+          0.2691588785046729
+        ],
+        [
+          0.37962962962962965,
+          0.33271028037383177,
+          0.42735042735042733,
+          0.35514018691588783
+        ],
+        [
+          0.7913105413105413,
+          0.6878504672897197,
+          0.8112535612535613,
+          0.7242990654205608
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0920",
+      "source": "pcb1/Data/Images/Normal/0920.JPG",
+      "mask_source": "",
+      "sha256": "1abee3701f097f34f9af5ab26b65de75f8bc9f394a6c227cfe7ccfb1d71c249d",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "fp",
+      "demo": true,
+      "status": "candidate",
+      "score": 0.71904,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.04985754985754986,
+          0.4336448598130841,
+          0.13105413105413105,
+          0.5373831775700935
+        ],
+        [
+          0.6274928774928775,
+          0.7981308411214953,
+          0.655982905982906,
+          0.8289719626168224
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0170",
+      "source": "pcb1/Data/Images/Normal/0170.JPG",
+      "mask_source": "",
+      "sha256": "16ccb02058c725dbcb56198bf4bdc5c8e6bc787588e401e58f7a96c9cd205022",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tn",
+      "demo": true,
+      "status": "clear",
+      "score": 0.61578,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0569",
+      "source": "pcb1/Data/Images/Normal/0569.JPG",
+      "mask_source": "",
+      "sha256": "753509362ab7f958ee16c408b70718e0b2ad43dbc14f3bb4dee6fefa8ff5071e",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tn",
+      "demo": true,
+      "status": "clear",
+      "score": 0.57551,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0725",
+      "source": "pcb1/Data/Images/Normal/0725.JPG",
+      "mask_source": "",
+      "sha256": "9a86c52d1f27298cc199874430e96cde30c275184880099163b50176a9d23698",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tn",
+      "demo": true,
+      "status": "clear",
+      "score": 0.6015,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0011",
+      "source": "pcb1/Data/Images/Normal/0011.JPG",
+      "mask_source": "",
+      "sha256": "09b58a87f2380592be9f72ae3b0f8060adefb3d2836ec974ffce4ef662d6c252",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tn",
+      "demo": true,
+      "status": "clear",
+      "score": 0.52853,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0026",
+      "source": "pcb1/Data/Images/Normal/0026.JPG",
+      "mask_source": "",
+      "sha256": "887725103a469a5ba52178c40f185a3103a6ebeb4bd81d6f25e133fd2d0ff3cc",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "tn",
+      "demo": true,
+      "status": "clear",
+      "score": 0.58591,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "n0187",
+      "source": "pcb1/Data/Images/Normal/0187.JPG",
+      "mask_source": "",
+      "sha256": "750619e80d96f338119b101aac20222d9ad01bd86ca7183131ea8f9d968fded2",
+      "label": "normal",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "fp",
+      "demo": false,
+      "status": "candidate",
+      "score": 0.67766,
+      "threshold": 0.61632,
+      "regions": [
+        [
+          0.39814814814814814,
+          0.6401869158878505,
+          0.4444444444444444,
+          0.688785046728972
+        ]
+      ],
+      "quality": "参考外观校验通过"
+    },
+    {
+      "id": "a047",
+      "source": "pcb1/Data/Images/Anomaly/047.JPG",
+      "mask_source": "pcb1/Data/Masks/Anomaly/047.png",
+      "sha256": "f42bc1b522c464ded90847b0e3f63e2f237be3ede8cd58e844dab1d037f8f5d1",
+      "label": "anomaly",
+      "width": 1404,
+      "height": 1070,
+      "outcome": "fn",
+      "demo": false,
+      "status": "clear",
+      "score": 0.59184,
+      "threshold": 0.61632,
+      "regions": [],
+      "quality": "参考外观校验通过"
+    }
+  ],
+  "metrics": {
+    "dataset": "VisA PCB1",
+    "method": "SqueezeNet · PatchCore-style 768-patch coreset",
+    "seed": 20261128,
+    "train": 64,
+    "calibration": 32,
+    "test": 200,
+    "normal": 100,
+    "anomaly": 100,
+    "auc": 0.9368,
+    "mean_iou": 0.2284090946348443,
+    "median_ms": 107.5247999997373,
+    "tp": 92,
+    "fp": 14,
+    "tn": 86,
+    "fn": 6,
+    "uncertain": 2
+  }
+}

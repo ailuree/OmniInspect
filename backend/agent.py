@@ -50,7 +50,7 @@ def assemble_reply(response):
     return {"content": "".join(text), "tool_calls": list(calls.values())}
 
 
-def qwen_session(photo, findings, note):
+def qwen_session(photo, findings, note, *, pcb_frame=None):
     events = []
     token = os.getenv("DASHSCOPE_API_KEY")
     if not token:
@@ -74,10 +74,18 @@ def qwen_session(photo, findings, note):
             },
         },
     ]
+    prompt = "你在复核设备箱。先调用工具核实画面和规则。最后用一句中文提出复核建议。"
+    descriptions = TOOLS
+    if pcb_frame is not None:
+        prompt = "复核 PCB1。调用工具读取实测疑点和指定复查区域，用中文建议下一步取证，引用帧时间。"
+        descriptions = {
+            "inspect_regions": "Read measured candidate regions and timestamps.",
+            "inspect_focus": "Read requested quadrant measurements.",
+        }
     messages = [
         {
             "role": "system",
-            "content": "你在复核设备箱。先调用工具核实画面和规则。最后用一句中文提出复核建议。",
+            "content": prompt,
         },
         {"role": "user", "content": content},
     ]
@@ -94,13 +102,18 @@ def qwen_session(photo, findings, note):
                 },
             },
         }
-        for k, v in TOOLS.items()
+        for k, v in descriptions.items()
     ]
     outputs = {
         "locate_tags": findings,
         "lookup_rule": TEMPLATE,
         "request_evidence": [f["hint"] for f in findings if f["status"] == "unknown"],
     }
+    if pcb_frame is not None:
+        outputs = {
+            "inspect_regions": pcb_frame,
+            "inspect_focus": pcb_frame.get("focus"),
+        }
     try:
         with httpx.Client(timeout=25) as client:
             for _ in range(3):

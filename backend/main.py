@@ -3,7 +3,7 @@ import os
 import sqlite3
 import time
 import uuid
-from contextlib import closing
+from contextlib import closing, asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -19,7 +19,18 @@ from .vision import MAX_BYTES, decode, jpeg, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = {"aligned", "misplaced", "occluded", "uncalibrated", "rotated"}
-app = FastAPI(title="OmniInspect", version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    studio.start()
+    try:
+        yield
+    finally:
+        studio.stop()
+
+
+app = FastAPI(title="OmniInspect", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
@@ -136,7 +147,7 @@ def store_photo(doc, photo, asset, old=None):
 def health():
     return {
         "status": "ok",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "qwen_configured": bool(os.getenv("DASHSCOPE_API_KEY")),
     }
 
@@ -271,3 +282,8 @@ def report(iid: str):
             "Content-Disposition": f'attachment; filename="inspection-{iid[:8]}-v{doc["revision"]}.json"'
         },
     )
+
+
+from . import studio, exports
+
+app.include_router(studio.router)

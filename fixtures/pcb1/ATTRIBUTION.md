@@ -1,0 +1,5 @@
+# VisA (PCB1) demonstration photographs
+
+Dataset authors: Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer, Amazon, 2022. *SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection and Segmentation* (ECCV 2022). Accessed 2026-11-28. [Official data and attribution](https://registry.opendata.aws/visa/) · [Official repository](https://github.com/amazon-science/spot-diff) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Each photo.jpg is an unmodified original. catalog.json records the source member name and SHA-256. thumb.jpg is resized. truth.png converts the original mask to a binary evaluation overlay. heat.png, regions and scores were produced independently by OmniInspect. Normal examples have no official anomaly mask. The twelve primary samples were fixed before evaluation. Two additional examples illustrate false-positive and false-negative outcomes. Images and derivatives retain attribution when redistributed. Dataset authors do not endorse this application.
