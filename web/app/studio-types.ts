@@ -83,3 +83,15 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return r.json();
 }
+
+export function reviewTarget(
+  frame: Frame,
+  region: number | null,
+  kind: string,
+) {
+  const area =
+    region == null ? "整图" : "区域 R" + String(region + 1).padStart(2, "0");
+  return kind === "video"
+    ? (frame.ms / 1000).toFixed(3) + " 秒 · " + area
+    : area;
+}

@@ -20,15 +20,25 @@ EXPORT_LOCK = threading.Lock()
 DECISIONS = {"confirmed": "确认异常", "dismissed": "驳回疑点", "reshoot": "要求补拍"}
 
 
+def review_target(d, review):
+    region = review.get("region")
+    target = "整图" if region is None else f"区域 R{region + 1:02}"
+    if d["kind"] == "video":
+        frame = next(f for f in d["frames"] if f["index"] == review["index"])
+        return f"{frame['ms'] / 1000:.3f} 秒 · {target}"
+    return target
+
+
 def summary(d):
     count = sum(f["status"] == "candidate" for f in d["frames"])
     unknown = sum(f["status"] == "uncertain" for f in d["frames"])
     msg = f"本次巡检共检查 {len(d['frames'])} 张影像，其中 {count} 张发现疑似异常，{unknown} 张需要补拍。"
     if d["reviews"]:
         last = d["reviews"][-1]
-        msg += (
-            f"最近一次人工复核为{DECISIONS[last['decision']]}。依据：{last['reason']}。"
-        )
+        reason = last["reason"].strip()
+        msg += f"最近一次人工复核对象为{review_target(d, last)}，结论为{DECISIONS[last['decision']]}。依据：{reason}"
+        if not reason.endswith(("。", "！", "？", ".", "!", "?")):
+            msg += "。"
     else:
         msg += "尚待人工复核。"
     return msg
@@ -60,12 +70,17 @@ def annotation(d, frame):
     sheet = Image.new("RGB", (img.width, img.height + 40), "#142337")
     sheet.paste(img.convert("RGB"))
     review = next(
-        (r["decision"] for r in reversed(d["reviews"]) if r["index"] == frame["index"]),
-        "pending",
+        (r for r in reversed(d["reviews"]) if r["index"] == frame["index"]),
+        None,
     )
+    caption = "pending"
+    if review:
+        region = review.get("region")
+        scope = "whole frame" if region is None else f"R{region + 1:02}"
+        caption = f"{scope} / {review['decision']}"
     ImageDraw.Draw(sheet).text(
         (10, img.height + 9),
-        f"PCB1  |  rev {d['revision']}  |  {frame['ms']} ms  |  {frame['status']}  |  review: {review}",
+        f"PCB1  |  rev {d['revision']}  |  {frame['ms']} ms  |  {frame['status']}  |  review: {caption}",
         fill="white",
         font_size=16,
     )
@@ -81,10 +96,10 @@ def pdf(d, folder, path):
         im.thumbnail((900, 600))
         im.save(thumb, quality=82)
         sections.append(
-            f'<section><h3>证据 {f["index"]} · {f["ms"] / 1000:.2f} 秒</h3><img src="{thumb.name}"><p>{STATES[f["status"]]} · 分数 {f["score"]:.4f} · 阈值 {f["threshold"]:.4f}</p></section>'
+            f'<section><h3>证据 {f["index"]} · {f["ms"] / 1000:.3f} 秒</h3><img src="{thumb.name}"><p>{STATES[f["status"]]} · 分数 {f["score"]:.4f} · 阈值 {f["threshold"]:.4f}</p></section>'
         )
     rows = "".join(
-        f"<li>证据 {r['index']} · {DECISIONS[r['decision']]} · {esc(r['reason'])}</li>"
+        f"<li>{review_target(d, r)} · {DECISIONS[r['decision']]} · {esc(r['reason'])}</li>"
         for r in d["reviews"]
     )
     source = (
@@ -120,6 +135,7 @@ def export(
     rev: int,
     kind: Literal["png", "wav", "pdf", "json"],
     index: int | None = None,
+    binary: bool = False,
 ):
     base = directory(key)
     with closing(connect()) as c:
@@ -129,7 +145,7 @@ def export(
     if row is None:
         raise HTTPException(404, "找不到此版本的报告")
     d = json.loads(row[0])
-    folder = base / "reports" / str(rev)
+    folder = base / "reports" / str(rev) / "scoped"
     folder.mkdir(parents=True, exist_ok=True)
     frame = (
         next((f for f in d["frames"] if f["index"] == index), None)
@@ -178,4 +194,8 @@ def export(
                 ) from exc
             finally:
                 temp.unlink(missing_ok=True)
+    if binary:
+        # JavaScript saves the bytes using the file extension. Keep native playback
+        # and direct attachment downloads on the default representation.
+        return FileResponse(target, media_type="application/octet-stream")
     return FileResponse(target, filename=f"PCB-{key[:6]}-v{rev}-{target.name}")

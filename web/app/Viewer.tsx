@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Evidence } from "./studio-types";
-export type Layer = "photo" | "heat" | "truth";
+export type Layer = "photo" | "heat" | "truth" | "compare";
 type Props = {
   photo: string;
   overlay: string | null;
+  truth: string | null;
+  split: number;
   width: number;
   height: number;
   layer: Layer;
@@ -54,7 +56,7 @@ export default function Viewer(p: Props) {
         if (
           e.button !== 0 ||
           !view.current ||
-          e.target instanceof HTMLButtonElement
+          (e.target instanceof Element && e.target.closest("button"))
         )
           return;
         drag.current = {
@@ -93,8 +95,34 @@ export default function Viewer(p: Props) {
               src={p.overlay}
               alt={p.layer === "truth" ? "官方异常区域" : "模型异常热图"}
               draggable={false}
-              style={{ opacity: p.opacity / 100 }}
+              style={{
+                opacity: p.opacity / 100,
+                clipPath:
+                  p.layer === "compare"
+                    ? `inset(0 ${100 - p.split}% 0 0)`
+                    : undefined,
+              }}
             />
+          )}
+          {p.layer === "compare" && (
+            <>
+              {p.truth && (
+                <img
+                  src={p.truth}
+                  className="image-layer truth"
+                  alt="分界右侧的官方异常区域"
+                  style={{
+                    opacity: p.opacity / 100,
+                    clipPath: `inset(0 0 0 ${p.split}%)`,
+                  }}
+                />
+              )}
+              <div
+                className="comparison-divider"
+                style={{ left: p.split + "%" }}
+                aria-hidden="true"
+              />
+            </>
           )}
           {p.layer === "heat" &&
             p.info.regions.map(([x, y, r, b], i) => (
@@ -116,7 +144,7 @@ export default function Viewer(p: Props) {
                 <span>R{String(i + 1).padStart(2, "0")}</span>
               </button>
             ))}
-          {p.info.focus && (
+          {p.info.focus && p.layer === "heat" && (
             <div
               className="focus-box"
               style={{

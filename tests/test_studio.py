@@ -74,6 +74,11 @@ def test_inference_without_ground_truth(api, tmp_path, monkeypatch):
     assert api.get(path + f"/reports/{checked['revision']}/png").content.startswith(
         b"\x89PNG"
     )
+    png = path + f"/reports/{checked['revision']}/png"
+    binary = api.get(png, params={"binary": True})
+    assert binary.headers["content-type"] == "application/octet-stream"
+    assert binary.content == api.get(png).content
+    assert api.get(png).content.startswith(b"\x89PNG")
     assert api.get(path + "/media/truth.png").status_code == 404
 
 
@@ -98,3 +103,18 @@ def test_resume_uses_persisted_frames(api):
     resumed = wait_ready(api, key)
     assert resumed["frames"] == [original]
     assert sum(e["tool"] == "patch_memory" for e in resumed["events"]) == 1
+
+
+def test_spoken_summary_identifies_the_reviewed_region_and_video_timestamp():
+    from backend.exports import summary
+
+    doc = {
+        "kind": "video",
+        "frames": [{"index": 48, "ms": 2000, "status": "candidate"}],
+        "reviews": [
+            {"index": 48, "region": 0, "decision": "dismissed", "reason": "反光"}
+        ],
+    }
+    assert "2.000 秒 · 区域 R01" in summary(doc)
+    doc["reviews"][0]["region"] = None
+    assert "2.000 秒 · 整图" in summary(doc)
