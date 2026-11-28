@@ -15,6 +15,41 @@ TOOLS = {
 }
 
 
+def assemble_reply(response):
+    """Assemble streamed text and parallel function calls, ignoring reasoning deltas."""
+    text = []
+    calls = {}
+    for line in response.iter_lines():
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            break
+        choices = json.loads(data).get("choices", [])
+        if not choices:
+            continue
+        delta = choices[0].get("delta", {})
+        text.append(delta.get("content") or "")
+        for chunk in delta.get("tool_calls") or []:
+            call = calls.setdefault(
+                chunk["index"],
+                {
+                    "id": "",
+                    "type": "function",
+                    "function": {"name": "", "arguments": ""},
+                },
+            )
+            if chunk.get("id"):
+                call["id"] = chunk["id"]
+            for field in ("name", "arguments"):
+                call["function"][field] += (chunk.get("function") or {}).get(
+                    field
+                ) or ""
+    if not calls and not any(text):
+        raise ValueError("empty model response")
+    return {"content": "".join(text), "tool_calls": list(calls.values())}
+
+
 def qwen_session(photo, findings, note):
     events = []
     token = os.getenv("DASHSCOPE_API_KEY")
@@ -76,11 +111,12 @@ def qwen_session(photo, findings, note):
                         "model": model,
                         "messages": messages,
                         "tools": tools,
-                        "stream": False,
+                        "stream": True,
+                        "enable_thinking": False,
                     },
                 )
                 res.raise_for_status()
-                reply = res.json()["choices"][0]["message"]
+                reply = assemble_reply(res)
                 calls = reply.get("tool_calls") or []
                 if not calls:
                     events.append(

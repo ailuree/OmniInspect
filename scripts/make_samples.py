@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cv2
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from backend.vision import DICTIONARY
 
 OUT = Path(__file__).resolve().parents[1] / "fixtures"
@@ -80,3 +80,11 @@ if __name__ == "__main__":
     for name in ["aligned", "misplaced", "occluded", "uncalibrated"]:
         board(name).save(OUT / f"{name}.png")
     board("aligned").transpose(Image.Transpose.ROTATE_90).save(OUT / "rotated.png")
+    sheet = Image.new("RGB", (850, 460), "white")
+    for index, code in enumerate([0, 1, 2, 3, 11, 12, 13, 17]):
+        x, y = 40 + (index % 4) * 200, 30 + (index // 4) * 215
+        marker(sheet, code, x, y, 132)
+        ImageDraw.Draw(sheet).text(
+            (x, y + 148), f"ID {code:02}", fill="black", font_size=24
+        )
+    sheet.save(OUT / "print-markers.png")

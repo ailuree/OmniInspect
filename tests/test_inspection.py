@@ -1,4 +1,4 @@
-import json
+import json as jsonlib
 
 import pytest
 from fastapi.testclient import TestClient
@@ -117,6 +117,7 @@ def test_qwen_tool_roundtrip(monkeypatch):
                 message = {
                     "tool_calls": [
                         {
+                            "index": 0,
                             "id": "a1",
                             "type": "function",
                             "function": {"name": "lookup_rule", "arguments": "{}"},
@@ -128,7 +129,9 @@ def test_qwen_tool_roundtrip(monkeypatch):
                 message = {"content": "请补拍袋内物品"}
             return agent.httpx.Response(
                 200,
-                json={"choices": [{"message": message}]},
+                text="data: "
+                + jsonlib.dumps({"choices": [{"delta": message}]})
+                + "\n\ndata: [DONE]\n",
                 request=agent.httpx.Request("POST", url),
             )
 
