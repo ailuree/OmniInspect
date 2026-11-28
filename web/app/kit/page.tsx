@@ -161,7 +161,7 @@ export default function Page() {
     setNote("");
     setErr("");
     setTab("巡检工作台");
-    window.history.replaceState(null, "", "/");
+    window.history.replaceState(null, "", "/kit");
   }
   function start() {
     void act(async () => {

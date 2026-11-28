@@ -16,7 +16,7 @@ try {
   page.on("pageerror",error=>failures.push(error.message));
   if (process.argv.includes("--resume")) {
     const {id,asset,revision} = JSON.parse(await readFile(path.join(dir,"latest.json"),"utf8"));
-    await page.goto(url+"/?id="+id);
+    await page.goto(url+"/kit?id="+id);
     await page.getByRole("heading",{name:"检查单复核"}).waitFor();
     await page.getByText("需确认接收器实物",{exact:true}).first().waitFor();
     const doc=await (await page.request.get(url+"/api/inspections/"+id)).json();
@@ -25,7 +25,7 @@ try {
     assert.equal((await page.request.get(url+"/api/inspections/"+id+"/media/"+asset)).status(),200);
     console.log("PASS: review, evidence and revision survived restart",id);
   } else {
-    await page.goto(url);
+    await page.goto(url+"/kit");
     await page.getByLabel("上传巡检照片",{exact:true}).setInputFiles(path.join(root,"fixtures/misplaced.png"));
     await page.getByRole("button",{name:"开始巡检"}).click();
     await page.getByRole("heading",{name:"检查单复核"}).waitFor();
