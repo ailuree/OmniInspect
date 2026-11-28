@@ -24,7 +24,7 @@ try {
 } finally { Pop-Location }
 function Launch($name,$exe,$cliArgs,$dir){
     $proc = Start-Process -FilePath $exe -ArgumentList $cliArgs -WorkingDirectory $dir -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $state "$name.out.log") -RedirectStandardError (Join-Path $state "$name.err.log")
-    return [pscustomobject]@{ Name=$name; Id=$proc.Id; Started=$proc.StartTime.ToUniversalTime().ToString('o') }
+    return [pscustomobject]@{ Name=$name; Id=$proc.Id; StartFileTime=$proc.StartTime.ToFileTimeUtc().ToString() }
 }
 $services = @()
 try {

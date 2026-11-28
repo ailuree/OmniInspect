@@ -3,7 +3,7 @@ $pidFile = Join-Path $PSScriptRoot '.runtime/services.json'
 if (!(Test-Path -LiteralPath $pidFile)) { return }
 foreach ($entry in @(Get-Content -LiteralPath $pidFile -Raw | ConvertFrom-Json)) {
     $proc = Get-Process -Id $entry.Id -ErrorAction SilentlyContinue
-    if ($proc -and $proc.StartTime.ToUniversalTime().ToString('o') -eq $entry.Started) {
+    if ($proc -and $proc.StartTime.ToFileTimeUtc() -eq [long]$entry.StartFileTime) {
         # Windows venv launchers can spawn a child interpreter that owns the socket.
         $descendants = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($entry.Id)")
         Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
