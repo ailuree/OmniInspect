@@ -33,7 +33,27 @@ try {
   await page.getByRole("button", { name: "放大", exact: true }).click();
   await page.getByRole("button", { name: "评测结果" }).click();
   await page.getByRole("button", { name: "查看误报 / 漏报案例" }).click();
-  assert.ok((await page.locator(".film button").count()) > 0);
+  const selected = page.locator('.film button[aria-pressed="true"]');
+  assert.match(await selected.innerText(), /误报|漏报/);
+  await page.getByText("官方正常 · 原图", { exact: true }).waitFor();
+  await page
+    .locator(".film button")
+    .filter({ hasText: "漏报" })
+    .first()
+    .click();
+  const split = page.getByRole("slider", { name: "对照分界位置" });
+  assert.equal(new URL(page.url()).searchParams.get("view"), "compare");
+  await page.reload();
+  await selected.waitFor();
+  assert.match(await selected.innerText(), /漏报/);
+  await split.press("End");
+  assert.equal(await split.inputValue(), "100");
+  await split.press("Home");
+  assert.equal(await split.inputValue(), "0");
+  await page
+    .locator(".view-image img")
+    .evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+  assert.equal(await page.locator(".view-image .truth").count(), 1);
   await page.setViewportSize({ width: 375, height: 812 });
   assert.ok(
     await page.evaluate(
@@ -48,7 +68,26 @@ try {
   );
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "新建巡检" }).click();
+  const openUpload = page.getByRole("button", { name: "新建巡检" });
+  await openUpload.click();
+  const media = page.locator("dialog input[type=file]").first();
+  await media.setInputFiles({
+    name: "empty.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(0),
+  });
+  await page.getByRole("alert").filter({ hasText: "文件为空" }).waitFor();
+  assert.equal(
+    await page.getByRole("button", { name: "提交巡检" }).isEnabled(),
+    false,
+  );
+  await media.setInputFiles(path.join(input, "sequence.mp4"));
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
+  await openUpload.click();
+  assert.equal(
+    await page.getByRole("button", { name: "提交巡检" }).isEnabled(),
+    false,
+  );
   await page
     .locator("dialog input[type=file]")
     .nth(0)
@@ -64,6 +103,12 @@ try {
   await page.getByLabel("校对中文转写").fill("重点检查右上角");
   await page.getByRole("button", { name: "确认并检测" }).click();
   await page.getByLabel("复核结论").waitFor({ timeout: 120000 });
+  const reason = page.getByLabel("复核依据");
+  await reason.fill("首帧草稿");
+  await page.locator(".frames button").last().click();
+  assert.equal(await reason.inputValue(), "");
+  await page.locator(".frames button").first().click();
+  assert.equal(await reason.inputValue(), "首帧草稿");
   await page.locator(".frames button").last().click();
   const t = await page.locator("video").evaluate((v) => v.currentTime);
   assert.ok(t > 0);
@@ -71,6 +116,22 @@ try {
   await page.getByLabel("复核结论").selectOption("reshoot");
   await page.getByRole("button", { name: "保存复核", exact: true }).click();
   await page.locator(".exports p").waitFor();
+  assert.match(
+    await page.locator(".review-history strong").innerText(),
+    /秒 · 整图/,
+  );
+  await page.route(
+    "**/reports/*/pdf?*",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "请重试生成" }),
+      }),
+    { times: 1 },
+  );
+  await page.getByRole("link", { name: "PDF ↓", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "请重试生成" }).waitFor();
   const files = {};
   for (const k of ["PNG", "WAV", "PDF", "JSON"]) {
     const link = page.getByRole("link", { name: k + " ↓", exact: true });

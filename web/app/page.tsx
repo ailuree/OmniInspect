@@ -4,7 +4,7 @@ import Viewer, { Layer } from "./Viewer";
 import {
   base,
   Case,
-  Frame,
+  reviewTarget,
   Job,
   labels,
   Metrics,
@@ -70,8 +70,25 @@ export default function Page() {
     [voice, sa] = useState<File | null>(null),
     [note, sn] = useState(""),
     [text, st] = useState(""),
-    [decision, sd] = useState("confirmed"),
-    [reason, ss] = useState("");
+    [drafts, setDrafts] = useState<
+      Record<string, { reason: string; decision: string }>
+    >({});
+  const [split, setSplit] = useState(35);
+  const mediaLimit = file?.name.toLowerCase().endsWith(".mp4") ? 40 : 8;
+  const fileError = !file
+    ? ""
+    : file.size === 0
+      ? "文件为空，请重新选择。"
+      : !/\.(jpe?g|png|mp4)$/i.test(file.name)
+        ? "请选择 JPEG、PNG 或 H.264 MP4 文件。"
+        : file.size > mediaLimit * 1024 ** 2
+          ? `文件超过 ${mediaLimit} MB，请缩小后重试。`
+          : "";
+  const voiceError = !voice
+    ? ""
+    : voice.size === 0 || voice.size > 5 * 1024 ** 2
+      ? "请选择非空且不超过 5 MB 的语音文件。"
+      : "";
   const [consult, setConsult] = useState(false);
   const [recording, rec] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null),
@@ -80,6 +97,19 @@ export default function Page() {
   const c = cases.find((v) => v.id === (job ? job.case : sample)),
     frame = job?.frames[idx],
     info = frame ?? (!job ? c : undefined);
+  const draftKey = [job?.id, frame?.index, region ?? "whole"].join("/");
+  const draft = drafts[draftKey] ?? { reason: "", decision: "" };
+  function updateDraft(change: Partial<typeof draft>) {
+    setDrafts((all) => ({ ...all, [draftKey]: { ...draft, ...change } }));
+  }
+  function newUpload() {
+    sv(null);
+    sa(null);
+    sn("");
+    setConsult(false);
+    se("");
+    sp("upload");
+  }
   const source = job ? job.title : "PCB1 / " + (c?.id.toUpperCase() ?? "…");
   const src = job
     ? base + "/jobs/" + job.id + "/media/"
@@ -88,7 +118,7 @@ export default function Page() {
   const overlay =
     layer === "truth" && c
       ? base + "/cases/" + c.id + "/truth"
-      : layer === "heat"
+      : layer === "heat" || layer === "compare"
         ? job
           ? src + "heat-" + frame?.index + ".png"
           : src + "heat"
@@ -98,15 +128,27 @@ export default function Page() {
     sr(null);
     sz(1);
     sl("heat");
-    ss("");
+    setDrafts({});
+    setSplit(35);
     se("");
   }
-  function pick(k: string) {
+  function pick(k: string, compare = false) {
     setJob(null);
     setSample(k);
     reset();
+    if (compare) sl("compare");
     sp("");
-    window.history.replaceState(null, "", "/?case=" + k);
+    const params = new URLSearchParams({ case: k });
+    if (compare) params.set("view", "compare");
+    window.history.replaceState(null, "", "/?" + params);
+  }
+  function selectLayer(next: Layer) {
+    sl(next);
+    if (!job) {
+      const params = new URLSearchParams({ case: sample });
+      if (next !== "heat") params.set("view", next);
+      window.history.replaceState(null, "", "/?" + params);
+    }
   }
   function openJob(d: Job) {
     setJob(d);
@@ -136,15 +178,27 @@ export default function Page() {
       const data = await request<{ cases: Case[]; metrics: Metrics }>("/cases");
       setCases(data.cases);
       setMetrics(data.metrics);
-      setSample(
-        data.cases.find((v) => v.id === params.get("case"))?.id ??
-          data.cases.find(
-            (v) => v.demo && v.status === "candidate" && v.label === "anomaly",
-          )?.id ??
-          data.cases[0].id,
-      );
-      if (params.has("job"))
+      const chosen =
+        data.cases.find((v) => v.id === params.get("case")) ??
+        data.cases.find(
+          (v) => v.demo && v.status === "candidate" && v.label === "anomaly",
+        ) ??
+        data.cases[0];
+      setSample(chosen.id);
+      if (params.has("job")) {
         openJob(await request("/jobs/" + params.get("job")));
+      } else {
+        const view = params.get("view");
+        if (
+          view === "photo" ||
+          view === "compare" ||
+          (view === "truth" && chosen.mask_source)
+        )
+          sl(view);
+        if (view === "compare" && ["fp", "fn"].includes(chosen.outcome))
+          sf("errors");
+        else if (!chosen.demo) sf("all");
+      }
     });
     return () => {
       if (recorder.current?.state === "recording") recorder.current.stop();
@@ -201,14 +255,14 @@ export default function Page() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           revision: job.revision,
-          text: transcript ? text : reason,
-          decision: transcript ? null : decision,
+          text: transcript ? text : draft.reason.trim(),
+          decision: transcript ? null : draft.decision,
           index: frame?.index,
           region,
         }),
       });
       setJob(d);
-      ss("");
+      if (!transcript) updateDraft({ reason: "", decision: "" });
     });
   }
   async function record() {
@@ -291,7 +345,7 @@ export default function Page() {
           </div>
           <div className="tools">
             <button onClick={() => sp("metrics")}>评测结果</button>
-            <button className="blue" onClick={() => sp("upload")}>
+            <button className="blue" onClick={newUpload}>
               <Icon name="upload" /> 新建巡检
             </button>
           </div>
@@ -319,6 +373,10 @@ export default function Page() {
                   <Viewer
                     photo={photo}
                     overlay={overlay}
+                    truth={
+                      c?.mask_source ? base + "/cases/" + c.id + "/truth" : null
+                    }
+                    split={split}
                     width={(frame ?? c)!.width}
                     height={(frame ?? c)!.height}
                     layer={layer}
@@ -330,17 +388,39 @@ export default function Page() {
                     setZoom={sz}
                   />
                 </div>
+                {layer === "compare" && (
+                  <label className="comparison-control">
+                    <span>模型热图</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={split}
+                      aria-label="对照分界位置"
+                      aria-valuetext={`模型热图占 ${split}%`}
+                      onChange={(e) => setSplit(Number(e.target.value))}
+                    />
+                    <span>
+                      {c?.mask_source
+                        ? "官方标注"
+                        : c?.label === "normal"
+                          ? "官方正常 · 原图"
+                          : "上传原图"}
+                    </span>
+                  </label>
+                )}
                 <div className="viewtools">
                   <div className="segments">
                     {[
                       ["photo", "原图"],
                       ["heat", "检测热图"],
+                      ["compare", "分屏对照"],
                       ...(c?.mask_source ? [["truth", "官方标注"]] : []),
                     ].map(([k, v]) => (
                       <button
                         key={k}
                         aria-pressed={layer === k}
-                        onClick={() => sl(k as Layer)}
+                        onClick={() => selectLayer(k as Layer)}
                       >
                         {v}
                       </button>
@@ -427,7 +507,7 @@ export default function Page() {
                         onClick={() => chooseFrame(i)}
                       >
                         <img src={src + "frame-" + f.index + ".jpg"} alt="" />
-                        {(f.ms / 1000).toFixed(2)} s
+                        {(f.ms / 1000).toFixed(3)} s
                       </button>
                     ))}
                   </div>
@@ -459,6 +539,25 @@ export default function Page() {
                   <span>素材来源</span>
                   <b>{c ? "Amazon VisA" : "本机上传"}</b>
                 </div>
+                {c && layer === "compare" && (
+                  <div className="case-comparison">
+                    <strong>
+                      {info.status === "uncertain"
+                        ? "待核实"
+                        : c.label === "normal"
+                          ? info.status === "candidate"
+                            ? "误报"
+                            : "正常"
+                          : info.status === "candidate"
+                            ? "命中"
+                            : "漏报"}
+                    </strong>
+                    <span>
+                      官方{c.label === "normal" ? "正常" : "异常"} · 模型
+                      {labels[info.status]}
+                    </span>
+                  </div>
+                )}
                 <div className="regiontitle">
                   <h3>疑似区域</h3>
                   <b>{info.regions.length}</b>
@@ -472,7 +571,7 @@ export default function Page() {
                         onClick={() => {
                           sr(i);
                           sz(2.5);
-                          sl("heat");
+                          selectLayer("heat");
                         }}
                       >
                         <svg
@@ -546,11 +645,24 @@ export default function Page() {
                 ) : (
                   job.state === "ready" && (
                     <div className="reviewform">
+                      <div className="review-scope">
+                        <strong>
+                          复核对象 · {reviewTarget(frame!, region, job.kind)}
+                        </strong>
+                        {region !== null && (
+                          <button onClick={() => sr(null)}>改为整图复核</button>
+                        )}
+                      </div>
                       <select
                         aria-label="复核结论"
-                        value={decision}
-                        onChange={(e) => sd(e.target.value)}
+                        value={draft.decision}
+                        onChange={(e) =>
+                          updateDraft({ decision: e.target.value })
+                        }
                       >
+                        <option value="" disabled>
+                          选择复核结论
+                        </option>
                         {Object.entries(verdict).map(([k, v]) => (
                           <option key={k} value={k}>
                             {v}
@@ -560,12 +672,17 @@ export default function Page() {
                       <input
                         placeholder="填写判断依据"
                         aria-label="复核依据"
-                        value={reason}
-                        onChange={(e) => ss(e.target.value)}
+                        maxLength={500}
+                        value={draft.reason}
+                        onChange={(e) =>
+                          updateDraft({ reason: e.target.value })
+                        }
                       />
                       <button
                         className="blue"
-                        disabled={busy || !reason.trim()}
+                        disabled={
+                          busy || !draft.reason.trim() || !draft.decision
+                        }
                         onClick={() => edit()}
                       >
                         保存复核
@@ -598,7 +715,7 @@ export default function Page() {
           </div>
         </div>
         {job?.state === "ready" && frame && (
-          <ReportBar job={job} index={frame.index} />
+          <ReportBar key={job.id} job={job} index={frame.index} />
         )}
         <section className="library">
           <div className="libhead">
@@ -609,7 +726,20 @@ export default function Page() {
             <select
               aria-label="筛选案例"
               value={filter}
-              onChange={(e) => sf(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                sf(value);
+                const next = cases.find((v) =>
+                  value === "errors"
+                    ? ["fp", "fn"].includes(v.outcome)
+                    : value === "all" || v.demo,
+                );
+                if (
+                  next &&
+                  (value === "errors" || (!job && value === "demo" && !c?.demo))
+                )
+                  pick(next.id, value === "errors");
+              }}
             >
               <option value="demo">固定样本 · 12</option>
               <option value="errors">误报 / 漏报</option>
@@ -621,7 +751,7 @@ export default function Page() {
               <button
                 key={v.id}
                 aria-pressed={c?.id === v.id}
-                onClick={() => pick(v.id)}
+                onClick={() => pick(v.id, filter === "errors")}
               >
                 <img
                   src={base + "/cases/" + v.id + "/thumb"}
@@ -644,14 +774,15 @@ export default function Page() {
         </footer>
       </div>
       <dialog
+        aria-labelledby="studio-dialog-title"
         ref={dialog}
         onCancel={(e) => {
           e.preventDefault();
-          if (!recording) sp("");
+          if (!recording && !busy) sp("");
         }}
       >
         <div className="dialoghead">
-          <h2>
+          <h2 id="studio-dialog-title">
             {
               {
                 upload: "新建巡检",
@@ -660,7 +791,11 @@ export default function Page() {
               }[panel]
             }
           </h2>
-          <button aria-label="关闭" disabled={recording} onClick={() => sp("")}>
+          <button
+            aria-label="关闭"
+            disabled={recording || busy}
+            onClick={() => sp("")}
+          >
             ×
           </button>
         </div>
@@ -676,9 +811,14 @@ export default function Page() {
               <input
                 type="file"
                 accept="image/png,image/jpeg,video/mp4"
+                aria-invalid={!!fileError}
+                aria-describedby="media-hint"
                 onChange={(e) => sv(e.target.files?.[0] ?? null)}
               />
-              <small>PCB1 同型号 · JPEG、PNG 或 30 秒以内的 H.264 MP4</small>
+              {fileError && <small role="alert">{fileError}</small>}
+              <small id="media-hint">
+                PCB1 同型号 · JPEG / PNG ≤ 8 MB，H.264 MP4 ≤ 30 秒、40 MB
+              </small>
             </label>
             <label>
               巡检说明
@@ -694,8 +834,10 @@ export default function Page() {
               <input
                 type="file"
                 accept="audio/*"
+                aria-invalid={!!voiceError}
                 onChange={(e) => sa(e.target.files?.[0] ?? null)}
               />
+              <small>最多 30 秒、5 MB，可在下一步校对转写。</small>
             </label>
             <label className="opt-in">
               <input
@@ -705,13 +847,16 @@ export default function Page() {
               />{" "}
               可选 Qwen 复核（发送关键帧与说明，需配置凭据）
             </label>
-            <button onClick={record}>
+            <button onClick={record} disabled={busy}>
               {recording ? "停止录音" : "录制语音（最多 30 秒）"}
             </button>
             {voice && <small>{voice.name}</small>}
+            {voiceError && <small role="alert">{voiceError}</small>}
             <button
               className="blue"
-              disabled={busy || recording || !file}
+              disabled={
+                busy || recording || !file || !!fileError || !!voiceError
+              }
               onClick={() => submit()}
             >
               提交巡检
@@ -769,8 +914,14 @@ export default function Page() {
             <button
               onClick={() => {
                 sf("errors");
-                sp("");
-                document.querySelector(".library")?.scrollIntoView();
+                const first = cases.find((v) =>
+                  ["fp", "fn"].includes(v.outcome),
+                );
+                if (first) pick(first.id, true);
+                else sp("");
+                document
+                  .querySelector(".workgrid")
+                  ?.scrollIntoView({ block: "start" });
               }}
             >
               查看误报 / 漏报案例 →

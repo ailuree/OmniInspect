@@ -773,3 +773,73 @@
   gap: 7px;
   font-size: 12px;
 }
+
+.comparison-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #142332;
+  color: #edf4ff;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+.comparison-control input {
+  flex: 1;
+  min-width: 54px;
+  height: 28px;
+  accent-color: #ffb663;
+}
+.comparison-divider {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 5px #152331;
+  pointer-events: none;
+}
+.case-comparison {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  background: #eef3fb;
+  border-radius: 5px;
+  padding: 8px 10px;
+  color: #233d62;
+  font-size: 12px;
+}
+.review-scope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #344963;
+}
+.studio .review-scope button {
+  font-size: 12px;
+  color: #21509a;
+  padding: 3px 7px;
+}
+
+.review-history {
+  flex-basis: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 13px;
+}
+.review-history ol {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+  max-height: 220px;
+  overflow: auto;
+}
+.review-history li {
+  padding: 6px 10px;
+  border-left: 2px solid #becde1;
+}
+.review-history p {
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}

@@ -30,7 +30,7 @@ async def lifespan(app):
         studio.stop()
 
 
-app = FastAPI(title="OmniInspect", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="OmniInspect", version="0.2.1", lifespan=lifespan)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
@@ -147,7 +147,7 @@ def store_photo(doc, photo, asset, old=None):
 def health():
     return {
         "status": "ok",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "qwen_configured": bool(os.getenv("DASHSCOPE_API_KEY")),
     }
 
